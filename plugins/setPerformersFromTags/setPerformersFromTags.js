@@ -144,8 +144,33 @@ function updateImagePerformers(imageId, performerIds) {
   );
 }
 
+function cleanPrefixes(name) {
+  const config = input.PluginConfig;
+  
+  // Default to true if not explicitly set to false in settings
+  const enabled = config?.enable_prefix_cleaning !== false;
+  if (!enabled) return name;
+
+  // Use your defined settings string, or fallback to your target defaults
+  const rawPrefixes = config?.prefixes_to_strip || "user:, u_";
+  const prefixes = rawPrefixes.split(",").map(p => p.trim()).filter(p => p.length > 0);
+
+  // Check and slice off the matching prefix (Case-Insensitive)
+  for (const prefix of prefixes) {
+    if (name.toLowerCase().startsWith(prefix.toLowerCase())) {
+      const cleaned = name.slice(prefix.length).trim();
+      log.Debug(`[Prefix Cleaner] Stripped '${prefix}' from tag. Result: '${cleaned}'`);
+      return cleaned;
+    }
+  }
+  return name;
+}
+
 function normalizeName(name) {
-  return name
+  // Apply our custom prefix cleaning step BEFORE Stash strips symbols and punctuation
+  const prefixCleanedName = cleanPrefixes(name);
+  
+  return prefixCleanedName
     .toLowerCase()
     .replace(/[#@._+\-]/g, " ") // Convert special characters to spaces
     .replace(/\s+/g, " ") // Collapse multiple spaces
