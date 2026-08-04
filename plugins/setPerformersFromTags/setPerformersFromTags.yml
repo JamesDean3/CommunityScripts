@@ -18,3 +18,16 @@ hooks:
       - Scene.Update.Post
       - Image.Create.Post
       - Image.Update.Post
+      
+settings:
+  - name: enable_prefix_cleaning
+    title: Enable Prefix Cleaning
+    type: Boolean
+    default: true
+    description: Toggle whether the plugin should strip prefixes from tags before matching.
+
+  - name: prefixes_to_strip
+    title: Prefixes to Strip
+    type: String
+    default: "user:, u_"
+    description: Comma-separated list of prefixes to remove (e.g., "user:, U_"). Put longer ones first.
